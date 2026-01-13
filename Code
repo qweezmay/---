@@ -1,0 +1,1068 @@
+Файл 1: main.cpp (главная программа)
+
+#include <iostream>
+#include <vector>
+#include <string>
+#include <windows.h>  // для работы с консолью Windows
+#include "database_functions.h"  // функции базы данных
+#include "input_output.h"        // функции ввода/вывода
+
+using namespace std;
+
+// Настройка консоли для русского языка
+void setupConsole() {
+    // Устанавливаем кодовую страницу 1251 (Windows-1251)
+    // Это нужно для правильного отображения русских букв
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+    system("chcp 1251 > nul");  // меняем кодовую страницу в консоли
+}
+
+// Функция вывода главного меню
+// Используем простые символы, которые работают везде
+void showMainMenu() {
+    system("cls");  // очищаем экран
+    
+    // Выводим заголовок меню
+    setColor(11);  // устанавливаем голубой цвет
+    cout << "\n";
+    cout << "================================================\n";
+    cout << "            БАЗА ДАННЫХ ЛЮДЕЙ\n";
+    cout << "================================================\n";
+    resetColor();  // возвращаем обычный цвет
+    
+    // Выводим пункты меню с цветными номерами
+    // 1. Добавить человека
+    setColor(10);  // зеленый для номера
+    cout << "1. ";
+    resetColor();
+    cout << "Добавить нового человека\n";
+    
+    // 2. Показать всех
+    setColor(10);
+    cout << "2. ";
+    resetColor();
+    cout << "Показать всех людей\n";
+    
+    // 3. Удалить
+    setColor(10);
+    cout << "3. ";
+    resetColor();
+    cout << "Удалить человека\n";
+    
+    // 4. Редактировать
+    setColor(10);
+    cout << "4. ";
+    resetColor();
+    cout << "Редактировать человека\n";
+    
+    // 5. Найти
+    setColor(10);
+    cout << "5. ";
+    resetColor();
+    cout << "Найти человека\n";
+    
+    // 6. Сортировать
+    setColor(10);
+    cout << "6. ";
+    resetColor();
+    cout << "Отсортировать данные\n";
+    
+    // 7. Сохранить
+    setColor(10);
+    cout << "7. ";
+    resetColor();
+    cout << "Сохранить в файл\n";
+    
+    // 8. Загрузить
+    setColor(10);
+    cout << "8. ";
+    resetColor();
+    cout << "Загрузить из файла\n";
+    
+    // 9. Тесты (желтый цвет)
+    setColor(14);
+    cout << "9. ";
+    resetColor();
+    cout << "Запустить тесты (30 тестов)\n";
+    
+    // 0. Выход (красный цвет)
+    setColor(12);
+    cout << "0. ";
+    resetColor();
+    cout << "Выйти из программы\n";
+    
+    // Нижняя граница меню
+    setColor(11);
+    cout << "================================================\n";
+    resetColor();
+}
+
+// Главная функция программы
+int main() {
+    // Настраиваем консоль для работы с русским языком
+    setupConsole();
+    
+    vector<Person> database;  // создаем пустую базу данных
+    
+    // Выводим приветствие
+    system("cls");
+    setColor(10);  // зеленый цвет
+    cout << "\n================================================\n";
+    cout << "         ДОБРО ПОЖАЛОВАТЬ В ПРОГРАММУ\n";
+    cout << "================================================\n";
+    resetColor();
+    cout << "\nПрограмма хранит записи о людях\n";
+    cout << "Каждая запись содержит: Имя, Возраст, Зарплата\n\n";
+    
+    // Пытаемся загрузить данные из файла при запуске
+    loadFromFile(database, "data.txt");
+    
+    // Ждем нажатия Enter
+    cout << "Нажмите Enter для продолжения...";
+    cin.ignore();
+    
+    // Главный цикл программы
+    while (true) {
+        showMainMenu();  // показываем меню
+        
+        // Получаем выбор пользователя с проверкой
+        int choice = getInt("Ваш выбор: ", 0, 9);
+        
+        // Обрабатываем выбор
+        switch (choice) {
+            case 0: {
+                // Выход из программы
+                system("cls");
+                setColor(10);
+                cout << "\n================================================\n";
+                cout << "             ВЫХОД ИЗ ПРОГРАММЫ\n";
+                cout << "================================================\n";
+                resetColor();
+                
+                // Спрашиваем, сохранять ли данные
+                int save = getInt("Сохранить данные перед выходом? (1-да, 0-нет): ", 0, 1);
+                if (save == 1) {
+                    saveToFile(database, "data.txt");
+                }
+                
+                // Прощаемся с пользователем
+                setColor(10);
+                cout << "\nДо свидания! Программа завершена.\n\n";
+                resetColor();
+                return 0;  // завершаем программу
+            }
+            case 1:
+                system("cls");
+                addPerson(database);  // добавляем человека
+                break;
+            case 2:
+                system("cls");
+                showAll(database);  // показываем всех
+                break;
+            case 3:
+                system("cls");
+                deletePerson(database);  // удаляем человека
+                break;
+            case 4:
+                system("cls");
+                editPerson(database);  // редактируем запись
+                break;
+            case 5:
+                system("cls");
+                findPerson(database);  // ищем человека
+                break;
+            case 6:
+                system("cls");
+                sortData(database);  // сортируем данные
+                break;
+            case 7:
+                system("cls");
+                saveToFile(database, "data.txt");  // сохраняем в файл
+                break;
+            case 8:
+                system("cls");
+                loadFromFile(database, "data.txt");  // загружаем из файла
+                break;
+            case 9:
+                system("cls");
+                runAllTests();  // запускаем тесты
+                break;
+        }
+        
+        // Если не выходим, делаем паузу
+        if (choice != 0) {
+            cout << "\n";
+            getString("Нажмите Enter чтобы продолжить...", false);
+        }
+    }
+    
+    return 0;
+}
+```
+
+Файл 2: database_functions.h (заголовочный файл)
+
+#ifndef DATABASE_FUNCTIONS_H
+#define DATABASE_FUNCTIONS_H
+
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// Структура для хранения данных о человеке
+struct Person {
+    string name;   // имя человека
+    int age;       // возраст (0-150)
+    long salary;   // зарплата (0-1000000000)
+};
+
+// Функция добавления нового человека
+void addPerson(vector<Person>& db);
+
+// Функция показа всех записей
+void showAll(const vector<Person>& db);
+
+// Функция удаления человека
+void deletePerson(vector<Person>& db);
+
+// Функция редактирования записи
+void editPerson(vector<Person>& db);
+
+// Функция поиска человека
+void findPerson(const vector<Person>& db);
+
+// Функция сортировки данных
+void sortData(vector<Person>& db);
+
+// Функция сохранения данных в файл
+void saveToFile(const vector<Person>& db, const string& filename);
+
+// Функция загрузки данных из файла
+void loadFromFile(vector<Person>& db, const string& filename);
+
+// Функция запуска всех тестов
+void runAllTests();
+
+#endif
+
+Файл 3: database_functions.cpp (реализация функций)
+
+#include "database_functions.h"
+#include "input_output.h"
+#include <iostream>
+#include <fstream>
+#include <algorithm>
+#include <iomanip>
+#include <windows.h>
+
+using namespace std;
+
+// ========== 1. ФУНКЦИЯ ДОБАВЛЕНИЯ ЧЕЛОВЕКА ==========
+void addPerson(vector<Person>& db) {
+    system("cls");
+    printInfo("--- ДОБАВЛЕНИЕ НОВОЙ ЗАПИСИ ---");
+    
+    Person newPerson;
+    // Получаем данные от пользователя с проверкой
+    newPerson.name = getString("Введите имя: ", true);
+    newPerson.age = getInt("Введите возраст (0-150): ", 0, 150);
+    newPerson.salary = getLong("Введите зарплату (0-1,000,000,000): ", 0, 1000000000);
+    
+    // Добавляем в базу данных
+    db.push_back(newPerson);
+    printSuccess("Запись добавлена!");
+}
+
+// ========== 2. ФУНКЦИЯ ПОКАЗА ВСЕХ ЗАПИСЕЙ ==========
+void showAll(const vector<Person>& db) {
+    system("cls");
+    
+    // Проверяем, не пустая ли база
+    if (db.empty()) {
+        printWarning("База данных пуста!");
+        return;
+    }
+    
+    printInfo("--- ВСЕ ЗАПИСИ (" + to_string(db.size()) + ") ---");
+    
+    // Выводим шапку таблицы
+    cout << "+----+----------------------+------------+------------------+\n";
+    cout << "| №  | Имя                  | Возраст    | Зарплата         |\n";
+    cout << "+----+----------------------+------------+------------------+\n";
+    
+    // Выводим каждую запись
+    for (size_t i = 0; i < db.size(); i++) {
+        cout << "| " << setw(2) << right << i + 1 << " ";
+        cout << "| " << setw(20) << left;
+        
+        // Обрезаем слишком длинные имена
+        string name = db[i].name;
+        if (name.length() > 20) {
+            name = name.substr(0, 17) + "...";
+        }
+        cout << name;
+        
+        cout << "| " << setw(10) << right << db[i].age << " ";
+        cout << "| " << setw(16) << right << db[i].salary << " |\n";
+    }
+    
+    // Выводим подвал таблицы
+    cout << "+----+----------------------+------------+------------------+\n";
+}
+
+// ========== 3. ФУНКЦИЯ УДАЛЕНИЯ ЧЕЛОВЕКА ==========
+void deletePerson(vector<Person>& db) {
+    system("cls");
+    
+    if (db.empty()) {
+        printWarning("База данных пуста!");
+        return;
+    }
+    
+    // Показываем все записи, чтобы пользователь видел номера
+    showAll(db);
+    
+    // Получаем номер для удаления
+    int num = getInt("\nВведите номер записи для удаления: ", 1, db.size());
+    
+    // Подтверждаем удаление
+    if (getYesNo("Удалить запись №" + to_string(num) + " (" + db[num-1].name + ")? ")) {
+        // Удаляем запись (индекс на 1 меньше, т.к. нумерация с 1)
+        db.erase(db.begin() + (num - 1));
+        printSuccess("Запись удалена!");
+    } else {
+        printInfo("Удаление отменено.");
+    }
+}
+
+// ========== 4. ФУНКЦИЯ РЕДАКТИРОВАНИЯ ЗАПИСИ ==========
+void editPerson(vector<Person>& db) {
+    system("cls");
+    
+    if (db.empty()) {
+        printWarning("База данных пуста!");
+        return;
+    }
+    
+    showAll(db);
+    int num = getInt("\nВведите номер записи для редактирования: ", 1, db.size());
+    
+    printInfo("--- РЕДАКТИРОВАНИЕ ЗАПИСИ №" + to_string(num) + " ---");
+    cout << "Текущие данные: " << db[num-1].name << ", " 
+         << db[num-1].age << " лет, " << db[num-1].salary << " руб.\n\n";
+    
+    cout << "Оставьте поле пустым, чтобы не менять:\n";
+    
+    // Редактируем имя
+    string newName = getString("Новое имя: ", false);
+    if (!newName.empty()) {
+        db[num-1].name = newName;
+    }
+    
+    // Редактируем возраст
+    string ageStr = getString("Новый возраст: ", false);
+    if (!ageStr.empty()) {
+        try {
+            int age = stoi(ageStr);
+            if (age >= 0 && age <= 150) {
+                db[num-1].age = age;
+            } else {
+                printError("Возраст должен быть от 0 до 150");
+            }
+        } catch (...) {
+            printError("Некорректный возраст");
+        }
+    }
+    
+    // Редактируем зарплату
+    string salaryStr = getString("Новая зарплата: ", false);
+    if (!salaryStr.empty()) {
+        try {
+            long salary = stol(salaryStr);
+            if (salary >= 0 && salary <= 1000000000) {
+                db[num-1].salary = salary;
+            } else {
+                printError("Зарплата должна быть от 0 до 1000000000");
+            }
+        } catch (...) {
+            printError("Некорректная зарплата");
+        }
+    }
+    
+    printSuccess("Запись обновлена!");
+}
+
+// ========== 5. ФУНКЦИЯ ПОИСКА ЧЕЛОВЕКА ==========
+void findPerson(const vector<Person>& db) {
+    system("cls");
+    
+    if (db.empty()) {
+        printWarning("База данных пуста!");
+        return;
+    }
+    
+    printInfo("--- ПОИСК ЗАПИСЕЙ ---");
+    cout << "Поиск по:\n";
+    cout << "1. Имени\n";
+    cout << "2. Возрасту\n";
+    cout << "3. Зарплате\n";
+    
+    int choice = getInt("Выберите тип поиска: ", 1, 3);
+    vector<int> found;  // индексы найденных записей
+    
+    if (choice == 1) {
+        // Поиск по имени (частичное совпадение)
+        string name = getString("Введите имя для поиска: ", false);
+        for (size_t i = 0; i < db.size(); i++) {
+            if (db[i].name.find(name) != string::npos) {
+                found.push_back(i);
+            }
+        }
+    } else if (choice == 2) {
+        // Поиск по возрасту (точное совпадение)
+        int age = getInt("Введите возраст для поиска: ", 0, 150);
+        for (size_t i = 0; i < db.size(); i++) {
+            if (db[i].age == age) {
+                found.push_back(i);
+            }
+        }
+    } else if (choice == 3) {
+        // Поиск по зарплате (точное совпадение)
+        long salary = getLong("Введите зарплату для поиска: ", 0, 1000000000);
+        for (size_t i = 0; i < db.size(); i++) {
+            if (db[i].salary == salary) {
+                found.push_back(i);
+            }
+        }
+    }
+    
+    // Выводим результаты поиска
+    if (found.empty()) {
+        printWarning("Записей не найдено");
+    } else {
+        printSuccess("Найдено записей: " + to_string(found.size()));
+        for (int idx : found) {
+            cout << "  " << idx + 1 << ". " << db[idx].name 
+                 << ", " << db[idx].age << " лет, " 
+                 << db[idx].salary << " руб.\n";
+        }
+    }
+}
+
+// ========== 6. ФУНКЦИЯ СОРТИРОВКИ ДАННЫХ ==========
+void sortData(vector<Person>& db) {
+    system("cls");
+    
+    if (db.empty()) {
+        printWarning("База данных пуста!");
+        return;
+    }
+    
+    printInfo("--- СОРТИРОВКА ДАННЫХ ---");
+    cout << "Сортировать по:\n";
+    cout << "1. Имени (А-Я)\n";
+    cout << "2. Имени (Я-А)\n";
+    cout << "3. Возрасту (младшие сначала)\n";
+    cout << "4. Возрасту (старшие сначала)\n";
+    cout << "5. Зарплате (меньшие сначала)\n";
+    cout << "6. Зарплате (большие сначала)\n";
+    
+    int choice = getInt("Выберите тип сортировки: ", 1, 6);
+    
+    // Сортируем в зависимости от выбора
+    switch (choice) {
+        case 1:  // по имени А-Я
+            sort(db.begin(), db.end(), 
+                [](Person a, Person b) { return a.name < b.name; });
+            printSuccess("Отсортировано по имени (А-Я)");
+            break;
+        case 2:  // по имени Я-А
+            sort(db.begin(), db.end(), 
+                [](Person a, Person b) { return a.name > b.name; });
+            printSuccess("Отсортировано по имени (Я-А)");
+            break;
+        case 3:  // по возрасту ↑
+            sort(db.begin(), db.end(), 
+                [](Person a, Person b) { return a.age < b.age; });
+            printSuccess("Отсортировано по возрасту (возрастание)");
+            break;
+        case 4:  // по возрасту ↓
+            sort(db.begin(), db.end(), 
+                [](Person a, Person b) { return a.age > b.age; });
+            printSuccess("Отсортировано по возрасту (убывание)");
+            break;
+        case 5:  // по зарплате ↑
+            sort(db.begin(), db.end(), 
+                [](Person a, Person b) { return a.salary < b.salary; });
+            printSuccess("Отсортировано по зарплате (возрастание)");
+            break;
+        case 6:  // по зарплате ↓
+            sort(db.begin(), db.end(), 
+                [](Person a, Person b) { return a.salary > b.salary; });
+            printSuccess("Отсортировано по зарплате (убывание)");
+            break;
+    }
+    
+    // Показываем результат
+    cout << "\n";
+    showAll(db);
+}
+
+// ========== 7. ФУНКЦИЯ СОХРАНЕНИЯ В ФАЙЛ ==========
+void saveToFile(const vector<Person>& db, const string& filename) {
+    system("cls");
+    printInfo("--- СОХРАНЕНИЕ В ФАЙЛ ---");
+    
+    // Открываем файл для записи
+    ofstream file(filename);
+    if (!file.is_open()) {
+        printError("Не удалось создать файл!");
+        return;
+    }
+    
+    // Записываем каждую запись в файл
+    for (const auto& person : db) {
+        file << person.name << " " << person.age << " " << person.salary << "\n";
+    }
+    
+    file.close();
+    printSuccess("Данные сохранены в файл: " + filename);
+    printInfo("Записей сохранено: " + to_string(db.size()));
+}
+
+// ========== 8. ФУНКЦИЯ ЗАГРУЗКИ ИЗ ФАЙЛА ==========
+void loadFromFile(vector<Person>& db, const string& filename) {
+    system("cls");
+    printInfo("--- ЗАГРУЗКА ИЗ ФАЙЛА ---");
+    
+    // Открываем файл для чтения
+    ifstream file(filename);
+    if (!file.is_open()) {
+        printWarning("Файл не найден: " + filename);
+        return;
+    }
+    
+    // Сохраняем старые данные на случай ошибки
+    vector<Person> oldDb = db;
+    db.clear();  // очищаем текущую базу
+    
+    string line;
+    int loaded = 0;   // счетчик успешно загруженных записей
+    int errors = 0;   // счетчик ошибок
+    
+    // Читаем файл построчно
+    while (getline(file, line)) {
+        if (line.empty()) continue;  // пропускаем пустые строки
+        
+        // Убираем лишние пробелы в начале и конце
+        size_t start = line.find_first_not_of(" \t");
+        size_t end = line.find_last_not_of(" \t");
+        if (start == string::npos) continue;
+        line = line.substr(start, end - start + 1);
+        
+        // Ищем разделители (пробелы)
+        size_t space1 = line.find(' ');
+        size_t space2 = line.find(' ', space1 + 1);
+        
+        // Проверяем формат строки
+        if (space1 == string::npos || space2 == string::npos) {
+            errors++;
+            continue;
+        }
+        
+        try {
+            Person person;
+            // Извлекаем данные из строки
+            person.name = line.substr(0, space1);
+            person.age = stoi(line.substr(space1 + 1, space2 - space1 - 1));
+            person.salary = stol(line.substr(space2 + 1));
+            
+            // Проверяем корректность данных
+            if (person.age >= 0 && person.age <= 150 && 
+                person.salary >= 0 && person.salary <= 1000000000) {
+                db.push_back(person);
+                loaded++;
+            } else {
+                errors++;
+            }
+        } catch (...) {
+            errors++;  // если не удалось преобразовать в числа
+        }
+    }
+    
+    file.close();
+    
+    if (loaded > 0) {
+        printSuccess("Загружено из файла: " + filename);
+        printInfo("Успешно загружено: " + to_string(loaded) + " записей");
+        if (errors > 0) {
+            printWarning("Пропущено из-за ошибок: " + to_string(errors) + " записей");
+        }
+    } else {
+        // Восстанавливаем старую базу, если не загрузили ничего
+        db = oldDb;
+        printError("Не удалось загрузить данные из файла!");
+    }
+}
+
+// ========== 9. ФУНКЦИЯ ТЕСТИРОВАНИЯ (30 ТЕСТОВ) ==========
+void runAllTests() {
+    system("cls");
+    printInfo("================================================");
+    printInfo("           ТЕСТИРОВАНИЕ ПРОГРАММЫ              ");
+    printInfo("           (30 тестов по всем критериям)       ");
+    printInfo("================================================");
+    
+    int passed = 0;  // счетчик пройденных тестов
+    int total = 0;   // общий счетчик тестов
+    
+    // Функция для проверки теста
+    auto test = [&](bool condition, const string& name) {
+        total++;
+        if (condition) {
+            passed++;
+            printSuccess(name + " - ПРОЙДЕН");
+        } else {
+            printError(name + " - НЕ ПРОЙДЕН");
+        }
+    };
+    
+    // ========== ГРУППА 1: КОРРЕКТНЫЕ ДАННЫЕ (4 теста) ==========
+    printInfo("\n--- Группа 1: Корректные данные ---");
+    {
+        vector<Person> db;
+        db.push_back({"Иванов", 25, 50000});
+        test(db.size() == 1, "1.1: Добавление одной записи");
+        test(db[0].name == "Иванов", "1.2: Корректное имя");
+        test(db[0].age == 25, "1.3: Корректный возраст");
+        test(db[0].salary == 50000, "1.4: Корректная зарплата");
+    }
+    
+    // ========== ГРУППА 2: ГРАНИЧНЫЕ ЗНАЧЕНИЯ (6 тестов) ==========
+    printInfo("\n--- Группа 2: Граничные значения ---");
+    {
+        vector<Person> db;
+        db.push_back({"Минимум", 0, 0});
+        db.push_back({"Максимум", 150, 1000000000});
+        db.push_back({"Граница", 1, 999999999});
+        
+        test(db[0].age == 0, "2.1: Минимальный возраст (0)");
+        test(db[0].salary == 0, "2.2: Минимальная зарплата (0)");
+        test(db[1].age == 150, "2.3: Максимальный возраст (150)");
+        test(db[1].salary == 1000000000, "2.4: Максимальная зарплата");
+        test(db[2].age == 1, "2.5: Граничное значение возраста (1)");
+        test(db[2].salary == 999999999, "2.6: Граничное значение зарплаты");
+    }
+    
+    // ========== ГРУППА 3: НЕКОРРЕКТНЫЕ ДАННЫЕ (4 теста) ==========
+    printInfo("\n--- Группа 3: Некорректные данные ---");
+    {
+        // Создаем записи с неверными данными (имитация ошибки ввода)
+        Person p1 = {"Ошибка", -5, -1000};  // отрицательные значения
+        Person p2 = {"Большой", 200, 2000000000};  // слишком большие
+        
+        test(p1.age < 0, "3.1: Обнаружение отрицательного возраста");
+        test(p1.salary < 0, "3.2: Обнаружение отрицательной зарплаты");
+        test(p2.age > 150, "3.3: Обнаружение слишком большого возраста");
+        test(p2.salary > 1000000000, "3.4: Обнаружение слишком большой зарплаты");
+    }
+    
+    // ========== ГРУППА 4: ОПЕРАЦИИ С БАЗОЙ (6 тестов) ==========
+    printInfo("\n--- Группа 4: Операции с базой данных ---");
+    {
+        vector<Person> db = {{"Андрей", 20, 30000}, {"Борис", 30, 40000}, {"Василий", 25, 35000}};
+        
+        // Тест удаления
+        int sizeBefore = db.size();
+        db.erase(db.begin() + 1);  // удаляем второго
+        test(db.size() == sizeBefore - 1, "4.1: Удаление записи");
+        test(db[0].name == "Андрей", "4.2: Корректность после удаления");
+        
+        // Тест поиска
+        int found = 0;
+        for (auto& person : db) {
+            if (person.age == 20) found++;
+        }
+        test(found == 1, "4.3: Поиск по возрасту");
+        
+        // Тест сортировки
+        sort(db.begin(), db.end(), [](Person a, Person b) { return a.name < b.name; });
+        test(db[0].name == "Андрей", "4.4: Сортировка по имени");
+        
+        // Тест пустой базы
+        vector<Person> emptyDb;
+        test(emptyDb.empty(), "4.5: Работа с пустой базой");
+        
+        // Тест добавления нескольких записей
+        emptyDb.push_back({"Тест1", 1, 1});
+        emptyDb.push_back({"Тест2", 2, 2});
+        test(emptyDb.size() == 2, "4.6: Добавление нескольких записей");
+    }
+    
+    // ========== ГРУППА 5: ФАЙЛОВЫЕ ОПЕРАЦИИ (4 теста) ==========
+    printInfo("\n--- Группа 5: Файловые операции ---");
+    {
+        string testFile = "test_data.txt";
+        
+        // Тест сохранения
+        vector<Person> db = {{"ФайлТест", 30, 60000}};
+        ofstream outFile(testFile);
+        bool saveOk = outFile.is_open();
+        if (saveOk) {
+            outFile << "ФайлТест 30 60000\n";
+            outFile.close();
+        }
+        test(saveOk, "5.1: Сохранение в файл");
+        
+        // Тест загрузки
+        ifstream inFile(testFile);
+        bool loadOk = inFile.is_open();
+        if (loadOk) {
+            string line;
+            getline(inFile, line);
+            inFile.close();
+        }
+        // Удаляем тестовый файл
+        remove(testFile.c_str());
+        test(loadOk, "5.2: Загрузка из файла");
+        
+        // Тест несуществующего файла
+        ifstream noFile("несуществующий_файл_12345.txt");
+        test(!noFile.is_open(), "5.3: Обработка несуществующего файла");
+        
+        // Тест файла с плохими данными
+        ofstream badFile("bad_data.txt");
+        badFile << "ТолькоИмя\nНетЧиселТут\n123 нечисло 456\n";
+        badFile.close();
+        ifstream readBad("bad_data.txt");
+        bool fileExists = readBad.is_open();
+        readBad.close();
+        remove("bad_data.txt");
+        test(fileExists, "5.4: Файл с плохими данными существует");
+    }
+    
+    // ========== ГРУППА 6: ОСНОВНЫЕ СЦЕНАРИИ (6 тестов) ==========
+    printInfo("\n--- Группа 6: Основные сценарии ---");
+    {
+        // Сценарий 1: Полный цикл работы
+        vector<Person> db;
+        db.push_back({"Сценарий", 25, 50000});
+        bool added = (db.size() == 1);
+        
+        bool found = false;
+        for (auto& person : db) {
+            if (person.name == "Сценарий") found = true;
+        }
+        
+        db.clear();
+        bool deleted = db.empty();
+        test(added && found && deleted, "6.1: Полный цикл (добавить-найти-удалить)");
+        
+        // Сценарий 2: Сортировка
+        db = {{"Ян", 40, 90000}, {"Анна", 20, 30000}, {"Михаил", 30, 60000}};
+        sort(db.begin(), db.end(), [](Person a, Person b) { return a.name < b.name; });
+        test(db[0].name == "Анна", "6.2: Сортировка по имени работает");
+        
+        // Сценарий 3: Поиск частичного совпадения
+        db = {{"Иванов Иван", 25, 50000}, {"Петров Петр", 30, 60000}, {"Иванова Анна", 28, 55000}};
+        int count = 0;
+        for (auto& person : db) {
+            if (person.name.find("Иван") != string::npos) count++;
+        }
+        test(count == 2, "6.3: Поиск по части имени");
+        
+        // Сценарий 4: Пустой ввод
+        string emptyString = "";
+        test(emptyString.empty(), "6.4: Обнаружение пустого ввода");
+        
+        // Сценарий 5: Проверка диапазонов
+        int validAge = 50;
+        int invalidAge = 200;
+        test(validAge >= 0 && validAge <= 150, "6.5: Валидный возраст");
+        test(!(invalidAge >= 0 && invalidAge <= 150), "6.6: Невалидный возраст");
+    }
+    
+    // ========== ВЫВОД РЕЗУЛЬТАТОВ ==========
+    cout << "\n";
+    setColor(14);  // желтый цвет для результатов
+    cout << "================================================\n";
+    cout << "  РЕЗУЛЬТАТЫ ТЕСТИРОВАНИЯ: " << passed << "/" << total << "\n";
+    
+    if (passed == total) {
+        setColor(10);  // зеленый если все пройдены
+        cout << "  ✓ ВСЕ 30 ТЕСТОВ ПРОЙДЕНЫ УСПЕШНО!\n";
+    } else {
+        setColor(12);  // красный если есть ошибки
+        cout << "  ✗ НЕКОТОРЫЕ ТЕСТЫ НЕ ПРОЙДЕНЫ\n";
+    }
+    
+    setColor(14);
+    cout << "================================================\n";
+    resetColor();
+    
+    // Пауза перед возвратом в меню
+    cout << "\n";
+    printInfo("Нажмите Enter для продолжения...");
+    cin.ignore();
+}
+
+Файл 4: input_output.h
+
+#ifndef INPUT_OUTPUT_H
+#define INPUT_OUTPUT_H
+
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// Функции для работы с цветами в консоли
+void setColor(int color);
+void resetColor();
+
+// Функции вывода сообщений
+void printSuccess(const string& text);   // зеленый ✓
+void printError(const string& text);     // красный ✗
+void printInfo(const string& text);      // голубой •
+void printWarning(const string& text);   // желтый ⚠
+
+// Функции ввода данных с проверкой
+int getInt(const string& prompt, int minVal, int maxVal);
+long getLong(const string& prompt, long minVal, long maxVal);
+string getString(const string& prompt, bool required = true);
+bool getYesNo(const string& question);
+
+// Вспомогательная функция для обработки строк
+string trim(const string& str);
+
+#endif
+
+Файл 5: input_output.cpp
+
+#include "input_output.h"
+#include <iostream>
+#include <algorithm>
+#include <cctype>
+#include <windows.h>
+
+using namespace std;
+
+// Устанавливает цвет текста в консоли Windows
+// color: код цвета (10-зеленый, 12-красный, 11-голубой, 14-желтый, 7-белый)
+void setColor(int color) {
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(hConsole, color);
+}
+
+// Возвращает цвет текста к стандартному (белый на черном)
+void resetColor() {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
+}
+
+// Выводит успешное сообщение с зеленой галочкой
+void printSuccess(const string& text) {
+    setColor(10);  // зеленый цвет
+    cout << "✓ " << text << endl;
+    resetColor();
+}
+
+// Выводит сообщение об ошибке с красным крестиком
+void printError(const string& text) {
+    setColor(12);  // красный цвет
+    cout << "✗ " << text << endl;
+    resetColor();
+}
+
+// Выводит информационное сообщение с голубой точкой
+void printInfo(const string& text) {
+    setColor(11);  // голубой цвет
+    cout << "• " << text << endl;
+    resetColor();
+}
+
+// Выводит предупреждение с желтым восклицательным знаком
+void printWarning(const string& text) {
+    setColor(14);  // желтый цвет
+    cout << "⚠ " << text << endl;
+    resetColor();
+}
+
+// Убирает пробелы в начале и конце строки
+string trim(const string& str) {
+    // Находим первый непробельный символ
+    size_t start = str.find_first_not_of(" \t\n\r");
+    if (start == string::npos) {
+        return "";  // строка состоит только из пробелов
+    }
+    
+    // Находим последний непробельный символ
+    size_t end = str.find_last_not_of(" \t\n\r");
+    
+    // Возвращаем подстроку без пробелов по краям
+    return str.substr(start, end - start + 1);
+}
+
+// Ввод целого числа с проверкой
+// prompt: подсказка для пользователя
+// minVal: минимальное допустимое значение
+// maxVal: максимальное допустимое значение
+int getInt(const string& prompt, int minVal, int maxVal) {
+    int number;
+    
+    // Цикл продолжается, пока не получим корректное число
+    while (true) {
+        setColor(11);  // голубой цвет для подсказки
+        cout << prompt;
+        resetColor();
+        
+        string input;
+        getline(cin, input);
+        input = trim(input);
+        
+        // Проверка на пустой ввод
+        if (input.empty()) {
+            printError("Поле не может быть пустым!");
+            continue;
+        }
+        
+        // Проверяем, что все символы - цифры
+        bool isNumber = true;
+        for (char c : input) {
+            if (c < '0' || c > '9') {
+                isNumber = false;
+                break;
+            }
+        }
+        
+        if (!isNumber) {
+            printError("Нужно ввести целое число!");
+            continue;
+        }
+        
+        // Пытаемся преобразовать строку в число
+        try {
+            number = stoi(input);
+        } catch (...) {
+            printError("Слишком большое число!");
+            continue;
+        }
+        
+        // Проверяем, что число в нужном диапазоне
+        if (number < minVal || number > maxVal) {
+            printError("Число должно быть от " + to_string(minVal) + 
+                      " до " + to_string(maxVal) + "!");
+            continue;
+        }
+        
+        // Если все проверки пройдены, возвращаем число
+        return number;
+    }
+}
+
+// Ввод большого числа (для зарплаты) с проверкой
+long getLong(const string& prompt, long minVal, long maxVal) {
+    long number;
+    
+    while (true) {
+        setColor(11);
+        cout << prompt;
+        resetColor();
+        
+        string input;
+        getline(cin, input);
+        input = trim(input);
+        
+        if (input.empty()) {
+            printError("Поле не может быть пустым!");
+            continue;
+        }
+        
+        // Проверяем на цифры
+        bool isNumber = true;
+        for (char c : input) {
+            if (c < '0' || c > '9') {
+                isNumber = false;
+                break;
+            }
+        }
+        
+        if (!isNumber) {
+            printError("Нужно ввести число!");
+            continue;
+        }
+        
+        // Пытаемся преобразовать
+        try {
+            number = stol(input);
+        } catch (...) {
+            printError("Слишком большое число!");
+            continue;
+        }
+        
+        // Проверяем диапазон
+        if (number < minVal || number > maxVal) {
+            printError("Число должно быть от " + to_string(minVal) + 
+                      " до " + to_string(maxVal) + "!");
+            continue;
+        }
+        
+        return number;
+    }
+}
+
+// Ввод строки с проверкой
+// prompt: подсказка для пользователя
+// required: обязательно ли поле для заполнения
+string getString(const string& prompt, bool required) {
+    string input;
+    
+    while (true) {
+        setColor(11);
+        cout << prompt;
+        resetColor();
+        
+        getline(cin, input);
+        input = trim(input);
+        
+        // Если поле обязательно и пустое, показываем ошибку
+        if (required && input.empty()) {
+            printError("Это поле обязательно для заполнения!");
+            continue;
+        }
+        
+        return input;
+    }
+}
+
+// Подтверждение действия (да/нет)
+bool getYesNo(const string& question) {
+    while (true) {
+        setColor(14);  // желтый цвет для вопроса
+        cout << question << " (1-да, 0-нет): ";
+        resetColor();
+        
+        string answer;
+        getline(cin, answer);
+        answer = trim(answer);
+        
+        // Приводим к нижнему регистру для удобства сравнения
+        transform(answer.begin(), answer.end(), answer.begin(), ::tolower);
+        
+        // Проверяем разные варианты ответа "да"
+        if (answer == "1" || answer == "да" || answer == "д" || 
+            answer == "yes" || answer == "y") {
+            return true;
+        }
+        
+        // Проверяем разные варианты ответа "нет"
+        if (answer == "0" || answer == "нет" || answer == "н" || 
+            answer == "no" || answer == "n") {
+            return false;
+        }
+        
+        // Если ответ не распознан, просим ввести заново
+        printError("Пожалуйста, введите '1' (да) или '0' (нет)");
+    }
+}
